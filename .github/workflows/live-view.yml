@@ -1,0 +1,123 @@
+name: Onshape Live View
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "featurescript/**"
+      - "onshape_setup.py"
+      - "render_views.py"
+      - "docs/**"
+      - ".github/workflows/live-view.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  sync-and-export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Blender headless & Pillow
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender python3-pil
+          blender --version
+          blender --background --python-expr '
+          import subprocess, sys
+          try:
+              import PIL
+              print("PIL OK:", PIL.__file__)
+          except ImportError:
+              subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-cache-dir", "pillow"])
+          '
+
+      - name: Sync 01_Sasija FeatureScript & Export STL + parts.json
+        env:
+          ONSHAPE_ACCESS_KEY: ${{ secrets.ONSHAPE_ACCESS_KEY }}
+          ONSHAPE_SECRET_KEY: ${{ secrets.ONSHAPE_SECRET_KEY }}
+          ONSHAPE_DID: "9c547b01feb4d54afb4d62b6"
+          ONSHAPE_WID: "2e3ae6381f617e1023ac4d2a"
+          ONSHAPE_FS_NAME: "1932_Ford_Coupe_1_14_FS"
+        run: |
+          python3 onshape_setup.py \
+            --push featurescript/01_Sasija_1932_Ford_Coupe_1_14.fs \
+            --create-if-missing \
+            --export-dir docs/models
+
+      - name: Render 01_Sasija 3D & Orthographic Views (Blender headless)
+        run: |
+          blender --background --python render_views.py -- \
+            --stl docs/models/latest.stl \
+            --out-dir docs/models \
+            --res-x 1280 \
+            --res-y 720 \
+            --samples 20
+
+      - name: Sync Modul 06 FeatureScript & Export STL + parts.json (isolated folder)
+        env:
+          ONSHAPE_ACCESS_KEY: ${{ secrets.ONSHAPE_ACCESS_KEY }}
+          ONSHAPE_SECRET_KEY: ${{ secrets.ONSHAPE_SECRET_KEY }}
+          ONSHAPE_DID: "9c547b01feb4d54afb4d62b6"
+          ONSHAPE_WID: "2e3ae6381f617e1023ac4d2a"
+        run: |
+          set -euo pipefail
+          mkdir -p docs/models/06_maska
+          python3 onshape_setup.py \
+            --name "06_Prednja_Maska_i_Farovi_FS" \
+            --push featurescript/06_Prednja_Maska_i_Farovi_1932_Ford_Coupe_1_14.fs \
+            --create-if-missing \
+            --export-dir docs/models/06_maska
+
+      - name: Verify Modul 06 STL & Render 3D/Orthographic Views (Blender headless)
+        run: |
+          set -euo pipefail
+          if [ ! -s docs/models/06_maska/latest.stl ]; then
+            echo "GREŠKA: docs/models/06_maska/latest.stl ne postoji ili je prazan (0 B)!" >&2
+            exit 1
+          fi
+          blender --background --python render_views.py -- \
+            --stl docs/models/06_maska/latest.stl \
+            --out-dir docs/models/06_maska \
+            --res-x 1280 \
+            --res-y 720 \
+            --samples 20
+
+      - name: Upload STL/JSON/PNG Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 1932-ford-coupe-1-14-live-models
+          path: docs/models/
+          retention-days: 30
+
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy-pages:
+    needs: sync-and-export
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
