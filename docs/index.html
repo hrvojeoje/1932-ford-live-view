@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1932 Ford Coupe 1:14 — Onshape Live View</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+    }
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1 { font-size: 16px; font-weight: 700; color: #f8fafc; }
+    .meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .card h2 {
+      font-size: 11px;
+      color: var(--accent);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    select, button {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: #f8fafc;
+      font-weight: 600;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    ul { list-style: none; display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+    li { font-size: 12px; padding: 4px 6px; background: rgba(30, 41, 59, 0.7); border-radius: 4px; display: flex; justify-content: space-between; }
+    li span.type { color: var(--muted); font-size: 11px; }
+    main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    #viewport {
+      position: relative;
+      width: 100%;
+      height: 58vh;
+      min-height: 360px;
+      border-bottom: 1px solid var(--border);
+    }
+    #status {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    .gallery-wrap {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gallery-wrap h2 {
+      font-size: 13px;
+      color: #f8fafc;
+      letter-spacing: 0.02em;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    figure {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    figure img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #0b1220;
+    }
+    figcaption {
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+      cursor: zoom-out;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+      aside { border-right: none; border-bottom: 1px solid var(--border); }
+      .gallery { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <aside>
+    <div>
+      <h1>1932 Ford Coupe 1:14</h1>
+      <div class="meta" id="docInfo">Onshape Live View (GitHub Pages)</div>
+    </div>
+
+    <div class="card">
+      <h2>Aktivni modul</h2>
+      <div class="btn-row">
+        <button id="btnSasija" class="active" data-module="01_Sasija">01_Sasija</button>
+        <button id="btnMaska" data-module="06_maska">06_maska</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Model (Part Studio)</h2>
+      <select id="modelSelect"></select>
+    </div>
+
+    <div class="card">
+      <h2>Zaključane mjere 1:14</h2>
+      <div id="lockedInfo" class="meta">
+        Šasija: 290.0 × 68.0 × 26.5 mm<br />
+        WB: 227.0 mm (X=19 .. X=246 mm)<br />
+        Tlo: Z = -33.0 mm
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Gabariti učitanog STL-a</h2>
+      <div id="bboxInfo" class="meta">Učitavanje...</div>
+    </div>
+
+    <div class="card">
+      <h2>Prikaz</h2>
+      <div class="btn-row">
+        <button id="toggleWire">Wireframe</button>
+        <button id="resetCam">Reset kamere</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dijelovi (<span id="partCount">0</span>)</h2>
+      <ul id="partsList"></ul>
+    </div>
+  </aside>
+
+  <main>
+    <div id="viewport">
+      <div id="status">Učitavanje manifesta...</div>
+    </div>
+
+    <section class="gallery-wrap">
+      <h2 id="galleryTitle">Blender render i ortografske projekcije — 01_Sasija (klik za uvećanje)</h2>
+      <div class="gallery">
+        <figure data-file="render_3d.png">
+          <img id="imgRender3d" src="./models/render_3d.png" alt="Realni 3D render" loading="lazy" />
+          <figcaption><span>Realni 3D izgled</span><span>render_3d.png</span></figcaption>
+        </figure>
+        <figure data-file="nacrt_front.png">
+          <img id="imgFront" src="./models/nacrt_front.png" alt="Nacrt sprijeda" loading="lazy" />
+          <figcaption><span>Nacrt (Front)</span><span>nacrt_front.png</span></figcaption>
+        </figure>
+        <figure data-file="tlocrt_top.png">
+          <img id="imgTop" src="./models/tlocrt_top.png" alt="Tlocrt odozgo" loading="lazy" />
+          <figcaption><span>Tlocrt (Top)</span><span>tlocrt_top.png</span></figcaption>
+        </figure>
+        <figure data-file="bokocrt_side.png">
+          <img id="imgSide" src="./models/bokocrt_side.png" alt="Bokocrt sa strane" loading="lazy" />
+          <figcaption><span>Bokocrt (Side)</span><span>bokocrt_side.png</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <div id="lightbox"><img id="lightboxImg" src="" alt="Uvećani prikaz" /></div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { STLLoader } from "three/addons/loaders/STLLoader.js";
+
+    const MODULES = {
+      "01_Sasija": {
+        label: "01_Sasija",
+        basePath: "./models",
+        lockedHtml: "Šasija: 290.0 × 68.0 × 26.5 mm<br />WB: 227.0 mm (X=19 .. X=246 mm)<br />Tlo: Z = -33.0 mm"
+      },
+      "06_maska": {
+        label: "06_maska (Prednja maska i farovi)",
+        basePath: "./models/06_maska",
+        lockedHtml: "Maska: 10.5 × 44.0 × 45.5 mm<br />Pozicija: X=0.5 mm, Z=-1.5..+44 mm<br />Farovi: Y=±35 mm, Z=+10 mm"
+      }
+    };
+
+    const viewport = document.getElementById("viewport");
+    const statusEl = document.getElementById("status");
+    const modelSelect = document.getElementById("modelSelect");
+    const partsList = document.getElementById("partsList");
+    const partCount = document.getElementById("partCount");
+    const bboxInfo = document.getElementById("bboxInfo");
+    const docInfo = document.getElementById("docInfo");
+    const lockedInfo = document.getElementById("lockedInfo");
+    const galleryTitle = document.getElementById("galleryTitle");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const btnSasija = document.getElementById("btnSasija");
+    const btnMaska = document.getElementById("btnMaska");
+
+    let activeModuleKey = "01_Sasija";
+
+    document.querySelectorAll("figure").forEach((fig) => {
+      fig.addEventListener("click", () => {
+        const img = fig.querySelector("img");
+        lightboxImg.src = img.src;
+        lightbox.classList.add("open");
+      });
+    });
+    lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1220);
+
+    const camera = new THREE.PerspectiveCamera(45, viewport.clientWidth / viewport.clientHeight, 0.1, 5000);
+    camera.up.set(0, 0, 1);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+    viewport.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.1));
+    const dir1 = new THREE.DirectionalLight(0xffffff, 1.4);
+    dir1.position.set(180, -160, 220);
+    scene.add(dir1);
+    const dir2 = new THREE.DirectionalLight(0x93c5fd, 0.7);
+    dir2.position.set(-200, 180, -80);
+    scene.add(dir2);
+
+    const grid = new THREE.GridHelper(400, 40, 0x334155, 0x1e293b);
+    grid.rotation.x = Math.PI / 2;
+    grid.position.z = -33.0;
+    scene.add(grid);
+
+    const loader = new STLLoader();
+    let currentMesh = null;
+    let wireframe = false;
+
+    function fitCameraToMesh(mesh) {
+      const box = new THREE.Box3().setFromObject(mesh);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const maxDim = Math.max(size.x, size.y, size.z, 1);
+      const dist = maxDim * 1.45;
+      camera.position.set(center.x + dist * 0.75, center.y - dist * 0.85, center.z + dist * 0.6);
+      controls.target.copy(center);
+      controls.update();
+
+      bboxInfo.textContent =
+        `X: ${size.x.toFixed(1)} mm | Y: ${size.y.toFixed(1)} mm | Z: ${size.z.toFixed(1)} mm\n` +
+        `(min Z: ${box.min.z.toFixed(1)} mm, max Z: ${box.max.z.toFixed(1)} mm)`;
+    }
+
+    function loadSTL(fileUrl, label) {
+      statusEl.textContent = `Učitavanje ${label}...`;
+      loader.load(
+        fileUrl,
+        (geometry) => {
+          geometry.computeVertexNormals();
+          if (currentMesh) {
+            scene.remove(currentMesh);
+            currentMesh.geometry.dispose();
+            currentMesh.material.dispose();
+          }
+          const material = new THREE.MeshStandardMaterial({
+            color: 0x94a3b8,
+            metalness: 0.35,
+            roughness: 0.45,
+            wireframe
+          });
+          currentMesh = new THREE.Mesh(geometry, material);
+          scene.add(currentMesh);
+          fitCameraToMesh(currentMesh);
+          statusEl.textContent = `Prikazan: ${label}`;
+        },
+        undefined,
+        (err) => {
+          console.error(err);
+          statusEl.textContent = `Greška pri učitavanju ${fileUrl}`;
+        }
+      );
+    }
+
+    function renderParts(parts) {
+      partsList.innerHTML = "";
+      partCount.textContent = String(parts.length);
+      for (const p of parts) {
+        const li = document.createElement("li");
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = p.name || "(bez naziva)";
+        const typeSpan = document.createElement("span");
+        typeSpan.className = "type";
+        typeSpan.textContent = p.bodyType || "SOLID";
+        li.appendChild(nameSpan);
+        li.appendChild(typeSpan);
+        partsList.appendChild(li);
+      }
+    }
+
+    function updateGallery(basePath, label) {
+      galleryTitle.textContent = `Blender render i ortografske projekcije — ${label} (klik za uvećanje)`;
+      document.getElementById("imgRender3d").src = `${basePath}/render_3d.png`;
+      document.getElementById("imgFront").src = `${basePath}/nacrt_front.png`;
+      document.getElementById("imgTop").src = `${basePath}/tlocrt_top.png`;
+      document.getElementById("imgSide").src = `${basePath}/bokocrt_side.png`;
+    }
+
+    async function loadModule(key) {
+      activeModuleKey = key;
+      const cfg = MODULES[key];
+      btnSasija.classList.toggle("active", key === "01_Sasija");
+      btnMaska.classList.toggle("active", key === "06_maska");
+      lockedInfo.innerHTML = cfg.lockedHtml;
+      updateGallery(cfg.basePath, cfg.label);
+
+      try {
+        const resp = await fetch(`${cfg.basePath}/parts.json`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const manifest = await resp.json();
+        const ts = manifest.generatedAtUtc ? new Date(manifest.generatedAtUtc).toLocaleString("hr-HR") : "n/a";
+        docInfo.textContent = `Doc: ${manifest.documentId} · Ažurirano: ${ts}`;
+
+        modelSelect.innerHTML = "";
+        (manifest.models || []).forEach((m, i) => {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = `${m.name} (${m.partCount} dijelova)`;
+          modelSelect.appendChild(opt);
+        });
+
+        modelSelect.onchange = (e) => {
+          const m = manifest.models[Number(e.target.value)];
+          if (!m) return;
+          renderParts(m.parts || []);
+          loadSTL(`${cfg.basePath}/${m.stlFile}`, `${cfg.label} / ${m.name}`);
+        };
+
+        if (manifest.models && manifest.models.length > 0) {
+          const first = manifest.models[0];
+          renderParts(first.parts || []);
+          loadSTL(`${cfg.basePath}/${first.stlFile}`, `${cfg.label} / ${first.name}`);
+        } else {
+          renderParts([]);
+          statusEl.textContent = `Nema izvezenih Part Studio modela u ${cfg.basePath}.`;
+        }
+      } catch (e) {
+        renderParts([]);
+        statusEl.textContent = `Pokušaj učitavanja ${cfg.basePath}/latest.stl...`;
+        loadSTL(`${cfg.basePath}/latest.stl`, `${cfg.label} / latest.stl`);
+      }
+    }
+
+    btnSasija.addEventListener("click", () => loadModule("01_Sasija"));
+    btnMaska.addEventListener("click", () => loadModule("06_maska"));
+
+    document.getElementById("toggleWire").addEventListener("click", () => {
+      wireframe = !wireframe;
+      if (currentMesh) currentMesh.material.wireframe = wireframe;
+    });
+
+    document.getElementById("resetCam").addEventListener("click", () => {
+      if (currentMesh) fitCameraToMesh(currentMesh);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = viewport.clientWidth / viewport.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+    loadModule(activeModuleKey);
+  </script>
+</body>
+</html>
